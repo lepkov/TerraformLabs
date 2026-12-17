@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Check formatting
+        run: terraform fmt -check -diff -recursive
+
+      - name: Validate labs
+        run: |
+          set -e
+          for lab in 0-Guide 1-Network 2-EC2_SSH; do
+            echo "== $lab =="
+            terraform -chdir="$lab" init -backend=false -input=false -no-color
+            terraform -chdir="$lab" validate -no-color
+          done
